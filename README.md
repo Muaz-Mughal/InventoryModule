@@ -125,6 +125,8 @@ SQLite path has been exercised here since that's what the app ships with.
   its subject on delete isn't much of an audit trail. Deactivated
   products are hidden from the default catalog view but keep their full
   history and can be reactivated.
+
+  Note on SKUs and deactivation: SKUs are treated as globally unique and are reserved even when a product is deactivated. Creating a new product with the same SKU will be rejected by the application and the database. If you need that SKU again, reactivate the original product via the Details screen rather than creating a new product with the same SKU. This preserves auditability and prevents movement-history collisions.
 - **Movements are immutable** — there's no edit/delete on a stock
   movement, by design. Correcting a mistake means recording a
   compensating movement, which keeps the ledger honest. (Not explicitly

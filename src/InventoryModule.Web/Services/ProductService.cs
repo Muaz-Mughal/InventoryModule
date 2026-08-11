@@ -53,13 +53,20 @@ public class ProductService : IProductService
         {
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateException) when (await SkuExistsAsync(product.Sku, excludingProductId: null))
+        catch (DbUpdateException ex)
         {
-            // Belt-and-braces: closes the tiny race window between the
-            // pre-check above and the insert (two near-simultaneous
-            // "create" requests with the same SKU). The unique index in
-            // the database is the real source of truth here.
-            throw new DuplicateSkuException(product.Sku);
+            // Can't await in a catch filter; handle the race condition
+            // by checking the SKU existence inside the catch block.
+            if (await SkuExistsAsync(product.Sku, excludingProductId: null))
+            {
+                // Belt-and-braces: closes the tiny race window between the
+                // pre-check above and the insert (two near-simultaneous
+                // "create" requests with the same SKU). The unique index in
+                // the database is the real source of truth here.
+                throw new DuplicateSkuException(product.Sku);
+            }
+
+            throw;
         }
 
         return product;
@@ -82,9 +89,14 @@ public class ProductService : IProductService
         {
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateException) when (await SkuExistsAsync(existing.Sku, excludingProductId: existing.Id))
+        catch (DbUpdateException ex)
         {
-            throw new DuplicateSkuException(existing.Sku);
+            if (await SkuExistsAsync(existing.Sku, excludingProductId: existing.Id))
+            {
+                throw new DuplicateSkuException(existing.Sku);
+            }
+
+            throw;
         }
     }
 
