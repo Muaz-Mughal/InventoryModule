@@ -63,10 +63,15 @@ public class ProductsController : Controller
     }
 
     // POST /Products/RecordMovement
+    // Parameter is deliberately named "NewMovement" (not "input") so the
+    // default model binder matches the "NewMovement.Type" / "NewMovement.Quantity"
+    // field names posted by the Details view's asp-for="NewMovement.*" fields
+    // (binding uses the parameter name as the property prefix, case-insensitively).
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RecordMovement(RecordMovementInputModel input)
+    public async Task<IActionResult> RecordMovement(RecordMovementInputModel NewMovement)
     {
+        var input = NewMovement;
         if (!ModelState.IsValid)
         {
             return await RedisplayDetails(input.ProductId, input);

@@ -62,7 +62,7 @@
                 <form asp-action="RecordMovement" method="post">
                     @Html.AntiForgeryToken()
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <input type="hidden" asp-for="NewMovement.ProductId" value="@Model.Product.Id" />
+                    <input type="hidden" asp-for="NewMovement.ProductId" />
 
                     <div class="mb-2">
                         <label asp-for="NewMovement.Type" class="form-label"></label>
