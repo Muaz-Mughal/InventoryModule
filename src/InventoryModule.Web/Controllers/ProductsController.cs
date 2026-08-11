@@ -3,6 +3,7 @@ using InventoryModule.Web.Models;
 using InventoryModule.Web.Services;
 using InventoryModule.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using System.Text;
 
 namespace InventoryModule.Web.Controllers;
 
@@ -17,6 +18,43 @@ public class ProductsController : Controller
         _productService = productService;
         _stockService = stockService;
         _logger = logger;
+    }
+
+    // GET /Products/ExportMovements/5
+    public async Task<IActionResult> ExportMovements(int id)
+    {
+        var product = await _productService.GetByIdAsync(id);
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        var movements = await _stockService.GetMovementHistoryAsync(id);
+
+        string EscapeCsv(string? s)
+        {
+            if (string.IsNullOrEmpty(s)) return string.Empty;
+            return '"' + s.Replace("\"", "\"\"") + '"';
+        }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("CreatedUtc,Type,Quantity,Note");
+
+        foreach (var m in movements.OrderBy(m => m.CreatedUtc).ThenBy(m => m.Id))
+        {
+            sb.Append(m.CreatedUtc.ToString("o"));
+            sb.Append(',');
+            sb.Append(m.Type.ToString());
+            sb.Append(',');
+            sb.Append(m.Quantity);
+            sb.Append(',');
+            sb.Append(EscapeCsv(m.Note));
+            sb.AppendLine();
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(sb.ToString());
+        var fileName = $"{product.Sku}-movements.csv";
+        return File(bytes, "text/csv; charset=utf-8", fileName);
     }
 
     // GET /Products?searchTerm=...
@@ -79,7 +117,8 @@ public class ProductsController : Controller
 
         try
         {
-            await _stockService.RecordMovementAsync(input.ProductId, input.Type, input.Quantity, input.Note);
+            var createdBy = User?.Identity?.Name ?? "system";
+            await _stockService.RecordMovementAsync(input.ProductId, input.Type, input.Quantity, input.Note, createdBy);
         }
         catch (ProductNotFoundException)
         {

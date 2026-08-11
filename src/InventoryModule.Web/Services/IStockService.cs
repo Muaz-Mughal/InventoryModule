@@ -26,5 +26,5 @@ public interface IStockService
     /// </summary>
     /// <exception cref="Exceptions.ProductNotFoundException" />
     /// <exception cref="Exceptions.InsufficientStockException" />
-    Task<StockMovement> RecordMovementAsync(int productId, MovementType type, int quantity, string? note);
+    Task<StockMovement> RecordMovementAsync(int productId, MovementType type, int quantity, string? note, string? createdBy = null);
 }

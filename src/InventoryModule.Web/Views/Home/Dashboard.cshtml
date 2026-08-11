@@ -1,0 +1,31 @@
+@model InventoryModule.Web.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">Dashboard</h1>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h6 text-muted">Total SKUs</h2>
+                    <p class="display-6 mb-0">@Model.TotalSkus</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h6 text-muted">At or below reorder level</h2>
+                    <p class="display-6 mb-0">@Model.CountAtOrBelowReorder</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a class="btn btn-link" asp-controller="Products" asp-action="Index">Back to Products</a>
+    </div>
+</div>

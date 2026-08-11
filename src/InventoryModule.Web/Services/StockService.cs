@@ -10,10 +10,12 @@ namespace InventoryModule.Web.Services;
 public class StockService : IStockService
 {
     private readonly InventoryDbContext _context;
+    private readonly ILogger<StockService> _logger;
 
-    public StockService(InventoryDbContext context)
+    public StockService(InventoryDbContext context, ILogger<StockService>? logger = null)
     {
         _context = context;
+        _logger = logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<StockService>.Instance;
     }
 
     public async Task<int> GetCurrentStockAsync(int productId)
@@ -55,12 +57,14 @@ public class StockService : IStockService
             .ToListAsync();
     }
 
-    public async Task<StockMovement> RecordMovementAsync(int productId, MovementType type, int quantity, string? note)
+    public async Task<StockMovement> RecordMovementAsync(int productId, MovementType type, int quantity, string? note, string? createdBy = null)
     {
         if (quantity <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be a positive whole number.");
         }
+
+        _logger.LogDebug("Recording movement: productId={ProductId} type={Type} qty={Quantity}", productId, type, quantity);
 
         // --- Concurrency note -------------------------------------------------
         // The rule "an Out movement must never take stock below zero" is easy
@@ -111,6 +115,7 @@ public class StockService : IStockService
                 var currentStock = await ComputeStockAsync(productId);
                 if (currentStock < quantity)
                 {
+                    _logger.LogWarning("Insufficient stock for SKU {Sku}: available={Available} requested={Requested}", product.Sku, currentStock, quantity);
                     throw new InsufficientStockException(product.Sku, currentStock, quantity);
                 }
             }
@@ -121,11 +126,14 @@ public class StockService : IStockService
                 Type = type,
                 Quantity = quantity,
                 Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
-                CreatedUtc = DateTime.UtcNow
+                CreatedUtc = DateTime.UtcNow,
+                CreatedBy = string.IsNullOrWhiteSpace(createdBy) ? "system" : createdBy.Trim()
             };
 
             _context.StockMovements.Add(movement);
             await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Recorded movement {MovementId} for product {ProductId}: {Type} {Quantity}", movement.Id, productId, type, quantity);
 
             if (isSqlite)
             {
@@ -149,6 +157,7 @@ public class StockService : IStockService
                 await efTransaction.RollbackAsync();
             }
 
+            _logger.LogError("Error while recording movement for product {ProductId}", productId);
             throw;
         }
         finally

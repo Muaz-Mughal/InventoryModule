@@ -58,3 +58,9 @@ to do after cloning is `dotnet restore && dotnet build && dotnet test`**
 before assuming any of it is correct. I'm flagging this rather than
 implying it's been verified end-to-end, since that's exactly the kind of
 gap this assignment is designed to surface.
+## Recent additions made by the assistant
+
+- Added a CSV export for a product's movement history. From the product Details page click "Export CSV" to download movements as a UTF-8 CSV (CreatedUtc, Type, Quantity, Note).
+- Added a small Dashboard (Home/Dashboard) showing total SKUs and count of products at-or-below their reorder levels. This uses existing IProductService and IStockService to compute values.
+
+Run `dotnet build` after pulling to ensure everything compiles; I updated controllers, a viewmodel and a couple of Razor views.

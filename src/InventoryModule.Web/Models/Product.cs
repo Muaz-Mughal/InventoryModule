@@ -36,5 +36,8 @@ public class Product
 
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 
+    [StringLength(100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
+    public string? CreatedBy { get; set; }
+
     public ICollection<StockMovement> StockMovements { get; set; } = new List<StockMovement>();
 }

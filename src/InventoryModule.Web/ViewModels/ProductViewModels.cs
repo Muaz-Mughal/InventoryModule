@@ -69,3 +69,10 @@ public class ProductFormViewModel
 
     public bool IsEdit => Id.HasValue;
 }
+
+public class DashboardViewModel
+{
+    public int TotalSkus { get; set; }
+
+    public int CountAtOrBelowReorder { get; set; }
+}

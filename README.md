@@ -62,6 +62,8 @@ InMemory provider) so the concurrency-critical code path in
 - **Soft deactivate** instead of hard delete, with a Reactivate action.
 - Unit tests around stock calculation and the "can't go below zero" rule,
   including a concurrency test.
+ - **CSV export** — on a product's Details page there's an "Export CSV" button that downloads the product's movement history as a UTF-8 CSV file (columns: CreatedUtc, Type, Quantity, Note).
+ - **Tiny dashboard** — a new Dashboard page (Home/Dashboard) shows total SKUs and how many products are at or below their reorder level.
 
 ## The concurrency rule — how it's enforced
 

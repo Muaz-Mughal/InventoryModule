@@ -27,6 +27,9 @@ public class StockMovement
     [StringLength(500, ErrorMessage = "Note cannot exceed 500 characters.")]
     public string? Note { get; set; }
 
+    [StringLength(100, ErrorMessage = "CreatedBy cannot exceed 100 characters.")]
+    public string? CreatedBy { get; set; }
+
     [Column(TypeName = "TEXT")]
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }

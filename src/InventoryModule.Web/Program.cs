@@ -16,6 +16,22 @@ builder.Services.AddScoped<IStockService, StockService>();
 
 var app = builder.Build();
 
+// Add a logging scope per request with RequestId, RemoteIp and User for structured logging.
+app.Use(async (context, next) =>
+{
+    var scope = new Dictionary<string, object?>
+    {
+        ["RequestId"] = context.TraceIdentifier,
+        ["RemoteIp"] = context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        ["User"] = context.User?.Identity?.Name ?? "anonymous"
+    };
+
+    using (app.Logger.BeginScope(scope))
+    {
+        await next();
+    }
+});
+
 // Create (if missing) and seed the SQLite database on startup so the app
 // runs with zero manual setup - see README for details.
 using (var scope = app.Services.CreateScope())

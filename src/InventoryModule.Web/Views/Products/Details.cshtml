@@ -18,6 +18,7 @@
     </div>
     <div class="text-end">
         <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Product.Id">Edit</a>
+        <a class="btn btn-outline-secondary ms-2" asp-action="ExportMovements" asp-route-id="@Model.Product.Id">Export CSV</a>
         @if (Model.Product.IsActive)
         {
             <form asp-action="Deactivate" asp-route-id="@Model.Product.Id" method="post" class="d-inline">
