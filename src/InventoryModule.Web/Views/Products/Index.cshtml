@@ -1,0 +1,61 @@
+@model InventoryModule.Web.ViewModels.ProductIndexViewModel
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Products</h1>
+    <a class="btn btn-primary" asp-action="Create">+ Add product</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Search SKU or name..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+        {
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Products.Any())
+{
+    <p class="text-muted">No products found@(string.IsNullOrWhiteSpace(Model.SearchTerm) ? "." : $" for \"{Model.SearchTerm}\".")</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Name</th>
+                <th class="text-end">Current stock</th>
+                <th class="text-end">Reorder level</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Products)
+            {
+                <tr class="@(p.IsLowStock ? "table-warning" : "")">
+                    <td><a asp-action="Details" asp-route-id="@p.Id">@p.Sku</a></td>
+                    <td>
+                        @p.Name
+                        @if (p.IsLowStock)
+                        {
+                            <span class="badge bg-warning text-dark ms-2">Low stock</span>
+                        }
+                    </td>
+                    <td class="text-end">@p.CurrentStock</td>
+                    <td class="text-end">@p.ReorderLevel</td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,15 @@
+@model int
+@{
+    ViewData["Title"] = "Not found";
+    var message = Model switch
+    {
+        404 => "We couldn't find what you were looking for.",
+        _ => "Something went wrong handling that request."
+    };
+}
+
+<div class="text-center py-5">
+    <h1 class="display-6">@Model</h1>
+    <p class="lead">@message</p>
+    <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Back to products</a>
+</div>

@@ -1,0 +1,135 @@
+@model InventoryModule.Web.ViewModels.ProductDetailViewModel
+@using InventoryModule.Web.Models
+@{
+    ViewData["Title"] = Model.Product.Sku;
+    var isLowStock = Model.CurrentStock <= Model.Product.ReorderLevel;
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h3 mb-0">
+            @Model.Product.Name
+            @if (!Model.Product.IsActive)
+            {
+                <span class="badge bg-secondary ms-2">Inactive</span>
+            }
+        </h1>
+        <div class="text-muted">SKU: @Model.Product.Sku</div>
+    </div>
+    <div class="text-end">
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Product.Id">Edit</a>
+        @if (Model.Product.IsActive)
+        {
+            <form asp-action="Deactivate" asp-route-id="@Model.Product.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Deactivate this product? It will be hidden from the active catalog but its history is kept.');">Deactivate</button>
+            </form>
+        }
+        else
+        {
+            <form asp-action="Reactivate" asp-route-id="@Model.Product.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-success">Reactivate</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Current stock</h2>
+                <p class="display-6 mb-1">@Model.CurrentStock</p>
+                @if (isLowStock)
+                {
+                    <span class="badge bg-warning text-dark">At or below reorder level (@Model.Product.ReorderLevel)</span>
+                }
+                else
+                {
+                    <span class="text-muted">Reorder level: @Model.Product.ReorderLevel</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Product.Description))
+                {
+                    <p class="mt-3 mb-0">@Model.Product.Description</p>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h2 class="h6">Record a movement</h2>
+                <form asp-action="RecordMovement" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="NewMovement.ProductId" value="@Model.Product.Id" />
+
+                    <div class="mb-2">
+                        <label asp-for="NewMovement.Type" class="form-label"></label>
+                        <select asp-for="NewMovement.Type" class="form-select" asp-items="Html.GetEnumSelectList<MovementType>()"></select>
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="NewMovement.Quantity" class="form-label"></label>
+                        <input asp-for="NewMovement.Quantity" class="form-control" min="1" step="1" />
+                        <span asp-validation-for="NewMovement.Quantity" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewMovement.Note" class="form-label"></label>
+                        <input asp-for="NewMovement.Note" class="form-control" placeholder="Optional" />
+                        <span asp-validation-for="NewMovement.Note" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" @(Model.Product.IsActive ? "" : "disabled")>Record</button>
+                    @if (!Model.Product.IsActive)
+                    {
+                        <div class="form-text">Reactivate this product to record new movements.</div>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <h2 class="h6">Movement history</h2>
+        @if (!Model.Movements.Any())
+        {
+            <p class="text-muted">No movements recorded yet.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Date (UTC)</th>
+                        <th>Type</th>
+                        <th class="text-end">Quantity</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Movements)
+                    {
+                        <tr>
+                            <td>@m.CreatedUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                @if (m.Type == MovementType.In)
+                                {
+                                    <span class="badge bg-success">In</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Out</span>
+                                }
+                            </td>
+                            <td class="text-end">@m.Quantity</td>
+                            <td>@m.Note</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

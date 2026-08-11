@@ -1,0 +1,37 @@
+@model InventoryModule.Web.ViewModels.ProductFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Sku" class="form-label"></label>
+    <input asp-for="Sku" class="form-control" autocomplete="off" />
+    <span asp-validation-for="Sku" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ReorderLevel" class="form-label"></label>
+    <input asp-for="ReorderLevel" class="form-control" min="0" step="1" style="max-width: 12rem;" />
+    <span asp-validation-for="ReorderLevel" class="text-danger"></span>
+    <div class="form-text">Products at or below this stock level are flagged as low stock.</div>
+</div>
+
+@if (Model.IsEdit)
+{
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+        <div class="form-text">Inactive products are hidden from the active catalog but keep their movement history.</div>
+    </div>
+}

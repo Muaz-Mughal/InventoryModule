@@ -1,0 +1,20 @@
+@model InventoryModule.Web.ViewModels.ProductFormViewModel
+@{
+    ViewData["Title"] = "Add product";
+}
+
+<h1 class="h3 mb-3">Add product</h1>
+
+<div class="col-md-6">
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        @await Html.PartialAsync("_ProductFormFields", Model)
+
+        <button type="submit" class="btn btn-primary">Create</button>
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
